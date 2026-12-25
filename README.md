@@ -233,7 +233,7 @@ is dark.
 
 | | |
 |---|---|
-| Size | 14.5 kB minified and gzipped, and 1 kB of CSS. As it comes, with all its comments, it is 26 kB gzipped |
+| Size | 14.8 kB minified and gzipped, and 1 kB of CSS. As it comes, with all its comments, it is 26 kB gzipped |
 | Frames | 60 a second, the same as the page without snow |
 | Script in a frame | 0.1 ms. On a processor slowed down six times 2 ms |
 | Once, at the start | the snow is laid and the letters are read: about half a second on that slowed processor |
