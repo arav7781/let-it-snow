@@ -1,0 +1,18 @@
+# Left behind by systems and editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# A coding agent's own settings for one machine
+.claude/settings.local.json
+
+# Apps that the skill is tried on
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+
+# Logs
+*.log

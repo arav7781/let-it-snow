@@ -1,0 +1,64 @@
+/* let-it-snow: the colours of the snow, and the few rules that snow.js needs.
+
+   To change a colour, set the token again in a stylesheet of your own; any rule of yours wins over these, whatever the
+   order. A token can be set on one element too: the snow on a card takes its colours from the card. */
+
+:where(:root) {
+  --snow: #ffffff; /* snow that lies on something, in the light */
+  --snow-shade: #bdd2e2; /* and in its own shade, along the underside */
+  --snow-flake: #ffffff; /* what falls */
+  --snow-flake-shadow: rgb(70 112 152 / 0.75); /* the soft shadow that shows a white flake against a pale page */
+  --snow-bank: #f8fbfe; /* what has settled at the foot of the window */
+  --snow-bank-far: #d3e2ed; /* and further off */
+}
+
+/* By night: when the page says that it is dark, or when snow.js has seen that its ground is (that is how a page is
+   recognised that follows the system, `prefers-color-scheme`, or is always dark). */
+:where(.dark, [data-theme="dark"], [data-mode="dark"], [data-bs-theme="dark"], [data-snow-night]) {
+  --snow: #e6eef7;
+  --snow-shade: #8ea6c0;
+  --snow-flake: #eef5fc;
+  --snow-flake-shadow: transparent;
+  --snow-bank: #1d2e44;
+  --snow-bank-far: #162438;
+}
+
+/* What falls: over the ground of the page, and under everything that is on it. The canvas is the first thing in <body>. */
+.snow-sky {
+  position: fixed !important;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0 !important;
+  padding: 0;
+  border: 0;
+  transform: none;
+  pointer-events: none;
+}
+
+/* What lies on a thing: a canvas in it, hanging over its top edge. The page must not move for it, whatever its own rules
+   say about children. */
+.snow-cap {
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 0; /* until snow.js says how large it is */
+  height: 0;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  transform: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+@media print {
+  .snow-sky,
+  .snow-cap {
+    display: none;
+  }
+}

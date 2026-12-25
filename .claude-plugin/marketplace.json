@@ -1,0 +1,38 @@
+{
+  "name": "let-it-snow",
+  "owner": {
+    "name": "Arav Saxena",
+    "url": "https://github.com/arav7781"
+  },
+  "metadata": {
+    "description": "Snow for web apps, as a skill for coding agents",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "let-it-snow",
+      "source": "./",
+      "description": "A Christmas snow theme for any web app. Snow falls behind the page and really lies on things: on the cards, on the menu, on the letters of the headline. The winter palette is made from the app's own colours, the visitor can stop the snow, and it all comes down again in January.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Arav Saxena"
+      },
+      "homepage": "https://github.com/arav7781/let-it-snow",
+      "repository": "https://github.com/arav7781/let-it-snow",
+      "license": "MIT",
+      "keywords": [
+        "christmas",
+        "xmas",
+        "snow",
+        "winter",
+        "holiday",
+        "festive",
+        "seasonal",
+        "theme",
+        "frontend",
+        "canvas"
+      ],
+      "category": "design"
+    }
+  ]
+}
