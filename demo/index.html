@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>let it snow</title>
+    <meta name="description" content="An agent skill that puts snow on your app. Switch it on, choose how much, brush it off." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <!-- the skill's own two files, straight from the skill: its styles here, its engine in demo.js -->
+    <link rel="stylesheet" href="../skills/let-it-snow/assets/snow.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script>
+      // day or night, before anything is painted: what was chosen last time, or else what the system says
+      const theme = localStorage.getItem("theme")
+      if (theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark")
+    </script>
+    <script type="module" src="demo.js"></script>
+  </head>
+  <body>
+    <main>
+      <!-- The headline is also the controls: let it (on or off), (how much) snow. -->
+      <div class="hero">
+        <h1><span class="let" data-snow="letters">let it</span> <span class="snow" data-snow="letters">snow</span></h1>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Snow" data-snow-switch data-snow="22"></button>
+        <fieldset class="levels">
+          <legend class="unseen">How much snow</legend>
+          <label style="--h: 0.36"><input class="unseen" type="radio" name="level" value="0" /><span data-snow></span><b class="unseen">A dusting</b></label>
+          <label style="--h: 0.52"><input class="unseen" type="radio" name="level" value="1" checked /><span data-snow></span><b class="unseen">Calm</b></label>
+          <label style="--h: 0.68"><input class="unseen" type="radio" name="level" value="2" /><span data-snow></span><b class="unseen">Steady</b></label>
+          <label style="--h: 0.84"><input class="unseen" type="radio" name="level" value="3" /><span data-snow></span><b class="unseen">A lot</b></label>
+          <label style="--h: 1"><input class="unseen" type="radio" name="level" value="4" /><span data-snow></span><b class="unseen">Snowed in</b></label>
+        </fieldset>
+      </div>
+
+      <section class="ground" data-snow="24">
+        <p class="tag">An agent skill that puts snow on your app</p>
+        <button class="night" type="button" aria-pressed="false" aria-label="Night">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.4A9.2 9.2 0 0 1 9.6 3a9.2 9.2 0 1 0 11.4 11.4z" fill="currentColor" /></svg>
+        </button>
+        <p class="how">The switch stops it. The bars say how much. <span class="mouse">The pointer brushes it off.</span></p>
+        <p class="code"><code>letItSnow({ amount: 1, deep: 13 })</code><button type="button">Copy</button></p>
+        <p class="hint">
+          The snow is not running. Browsers do not load a JavaScript module from a file on disk, so this page needs a small server: run
+          <code>python3 -m http.server</code> in the folder of the repository, then open <code>localhost:8000/demo/</code>.
+        </p>
+      </section>
+
+      <section class="app" aria-labelledby="app">
+        <header>
+          <h2 id="app">The same snow on an app</h2>
+          <p>A small post room, made up for this page. Everything in it works.</p>
+        </header>
+
+        <nav class="menu" aria-label="Post room" data-snow="12">
+          <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8 12 3.5 20.5 8v8.5L12 21l-8.5-4.5zM3.5 8l8.5 4.5L20.5 8M12 12.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>Post room</strong>
+          <a href="#week">This week</a>
+          <a href="#way">On the way</a>
+          <a class="button" href="#send">Send a parcel</a>
+        </nav>
+
+        <div class="desk">
+          <section class="card" id="week" data-snow>
+            <h3>Parcels sent, last seven days</h3>
+            <p class="total"><output id="total">190</output></p>
+            <ol class="chart" id="chart"></ol>
+          </section>
+
+          <form class="card" id="send" data-snow>
+            <h3>Send a parcel</h3>
+            <label>To <input name="to" value="The neighbours" maxlength="28" required autocomplete="off" /></label>
+            <label>Town <input name="town" value="Ghent" maxlength="28" required autocomplete="off" /></label>
+            <label class="weight"><span>Weight <output id="kg">1.4 kg</output></span> <input name="kg" type="range" min="0.2" max="10" step="0.2" value="1.4" /></label>
+            <label class="check"><input name="ribbon" type="checkbox" checked /> Tie a ribbon round it</label>
+            <button class="button" type="submit">Print the label</button>
+            <p class="unseen" role="status" id="said"></p>
+          </form>
+        </div>
+
+        <h3 id="way">On the way</h3>
+        <ul class="parcels" id="parcels">
+          <li class="evergreen ribbon" data-snow><strong>Grandma</strong><span>Bergen, 2.2 kg</span><span>Arrives Monday</span></li>
+          <li class="berry" data-snow><strong>The night shift</strong><span>Porto, 4.0 kg</span><span>Arrives tomorrow</span></li>
+          <li class="blue ribbon" data-snow><strong>Theo and Ana</strong><span>Leeds, 0.8 kg</span><span>Arrives Tuesday</span></li>
+          <li class="brass" data-snow><strong>Number 12</strong><span>Pune, 1.2 kg</span><span>Arrives today</span></li>
+        </ul>
+      </section>
+
+      <footer data-snow="22">
+        <div>
+          <h2>Put it on yours</h2>
+          <p>Give the skill to your coding agent and ask for snow. It looks at your app first, so that the snow comes in your colours and lies on your things.</p>
+          <a class="button" href="https://github.com/arav7781/let-it-snow">How to add it, on GitHub</a>
+        </div>
+        <dl>
+          <dt>In December</dt>
+          <dd>Let it snow on my app.</dd>
+          <dt>In January</dt>
+          <dd>Take the snow down again.</dd>
+        </dl>
+      </footer>
+    </main>
+  </body>
+</html>
