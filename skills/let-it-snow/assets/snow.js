@@ -1464,6 +1464,10 @@ export function check() {
     say("error", "snow.css is not loaded, so the snow has no colours and is not drawn.", 'Link it in the page, <link rel="stylesheet" href="snow.css">, or import it where the app imports its own global styles.')
     return found
   }
+  if (document.querySelector(":modal")) {
+    say("warn", "A dialog is open and lies over the page, so nothing can be said about the snow.", "Close it, and check again.")
+    return found
+  }
   if (!weather.snowing()) say("warn", "It is switched off: somebody pressed the switch in this browser, and that is remembered.", "Press the switch again, or run weather.set(true), and check once more.")
 
   // While it looks, the pointer hits everything (so that the browser can be asked what is painted over what) and no
@@ -1533,18 +1537,22 @@ function checkSky(sky, say) {
       for (const el of walls) over.set(el, (over.get(el) ?? 0) + 1)
     }
   const walls = [...over].filter(([, n]) => n > points / 2).map(([el]) => el)
-  if (hidden > points * 0.8 && walls.length) {
-    const body = walls.includes(document.body)
+  // what goes away when the page is scrolled is a part of it with a ground of its own, and not the ground of all of it
+  const page = document.documentElement.scrollHeight
+  const passes = (el) => page > h * 1.5 && el !== document.body && el.offsetHeight < page * 0.6 && getComputedStyle(el).position !== "fixed"
+  const grounds = walls.filter((el) => !passes(el))
+  if (hidden > points * 0.8 && grounds.length) {
     say(
       "error",
-      `The falling snow is hidden: ${listOf(walls)} ${walls.length > 1 ? "paint" : "paints"} a background over it.`,
-      body ? "<html> and <body> both have a background, so that of <body> lies over the sky. Give only one of them a background." : `Take the background off (background: transparent) and give the colour to <body>, which is under the sky.`,
-      walls[0],
+      `The falling snow is hidden: ${listOf(grounds)} ${grounds.length > 1 ? "paint" : "paints"} a background over it.`,
+      grounds.includes(document.body) ? "<html> and <body> both have a background, so that of <body> lies over the sky. Give only one of them a background." : `Take the background off (background: transparent) and give the colour to <body>, which is under the sky.`,
+      grounds[0],
     )
+  } else if (hidden > points * 0.8 && walls.length) {
+    say("warn", `Here the falling snow is hidden by the background of ${listOf(walls)}. Further down the page it can be seen.`, "If that is a colour or a picture that people know the page by, leave it: the snow that lies on things is there all the same. Otherwise make it transparent, and the snow falls there too.", walls[0])
   } else if (hidden > points * 0.8) say("warn", "Hardly any of the falling snow can be seen: other things cover the window almost completely.", "Leave some of the ground free between them, or make the largest one see-through.", [...over].sort((a, b) => b[1] - a[1])[0][0])
   else {
     // and further down the page, what is as wide as the window
-    const page = document.documentElement.scrollHeight
     const bands = [...document.querySelectorAll("body *")]
       .filter((el) => el.offsetWidth > w * 0.9 && el.offsetHeight > 100 && getComputedStyle(el).position !== "fixed" && !(getComputedStyle(el).zIndex < 0) && paints(el))
       .map((el) => ({ el, from: el.getBoundingClientRect().top + window.scrollY, to: el.getBoundingClientRect().bottom + window.scrollY }))

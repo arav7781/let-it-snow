@@ -46,6 +46,10 @@ Something paints a background over the sky. The sky lies at `z-index: -1`, over 
 Bands of another colour that run over the whole width are fine. It snows between them. If they are more than half of the page,
 let one or two of them be transparent.
 
+**A first screen in the brand's colour** is such a band, only it is the first thing that people see. `check()` gives a `warn`. There are
+two good answers. Leave it, and let the snow lie on its headline and its button. Or, if there is a drawing in it that does without
+that ground, make it transparent and look: is it still their page? Do not give its colour to `<body>`.
+
 ## The snow can hardly be seen
 
 White on white. The ground needs its tint: step 4 of `SKILL.md`. If the owner will not have the ground touched, make the snow a

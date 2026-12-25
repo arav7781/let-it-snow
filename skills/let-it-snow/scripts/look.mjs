@@ -16,6 +16,8 @@ It takes the pictures, runs check() in each of them, and says what the browser's
   --night "<js>"     how this app is made dark, as JavaScript to run in the page. It is only needed if the app neither
                      follows the system nor goes by "dark" in class, data-theme, data-mode or data-bs-theme on <html>:
                      --night "localStorage.theme = 'noir'; location.reload()"
+  --first "<js>"     something to do on every page before it is looked at, such as opening the menu on a phone:
+                     --first "document.querySelector('.menu-button')?.click()"
   --wait <ms>        how long to wait before the first picture of a page, 2500. More if it loads its content late
   --browser <path>   the browser to use, if it is not found by itself
 
@@ -32,7 +34,7 @@ for (let args = process.argv.slice(2); args.length; ) {
   else if (word.startsWith("--")) options[word.slice(2)] = args.shift()
   else urls.push(/^\w+:\/\//.test(word) ? word : `http://${word}`)
 }
-const unknown = Object.keys(options).filter((o) => !["help", "out", "night", "wait", "browser"].includes(o))
+const unknown = Object.keys(options).filter((o) => !["help", "out", "night", "first", "wait", "browser"].includes(o))
 if (options.help || !urls.length || unknown.length) {
   if (unknown.length) console.error(`There is no --${unknown[0]}.\n`)
   console.log(HELP)
@@ -120,6 +122,18 @@ const setDark = (name) => {
   else root.setAttribute(name, "dark")
 }
 
+/** Is it dressed for winter, but winter is switched off? The stylesheets hang on the season, and <html> does not say it. */
+const asleep = () => {
+  const names = (s) => {
+    try {
+      return [...s.cssRules].some((r) => r.cssText.includes("[data-season="))
+    } catch {
+      return false // a stylesheet from another site may not be read
+    }
+  }
+  return !document.documentElement.dataset.season && !document.querySelector(".snow-sky") && [...document.styleSheets].some(names)
+}
+
 const findings = () => {
   const sky = document.querySelector(".snow-sky")
   if (sky?.check) return sky.check().map(({ level, what, fix }) => ({ level, what, fix }))
@@ -172,6 +186,7 @@ async function open(url, { size: [width, height], phone = false, dark = false, s
   if (errorText) throw new Error(`${url} does not open (${errorText}). Is the app running?`)
   await loaded
   await sleep(patience)
+  if (options.first) await inPage(options.first).then(() => sleep(900))
 }
 
 async function picture(name) {
@@ -216,7 +231,7 @@ async function lookAt(url, prefix) {
   const desk = { size: [1440, 900] }, phone = { size: [390, 844], phone: true }
   const ask = async (name) => {
     look = prefix + name
-    const all = await inPage(findings)
+    const all = (await inPage(asleep)) ? null : await inPage(findings)
     all?.forEach((f) => note(found, JSON.stringify(f), look))
     return all
   }
@@ -231,7 +246,7 @@ async function lookAt(url, prefix) {
     if (sorry) wrong = true
     notes.add(`The switch: ${sorry || "it stops the snow."}`)
     if (!sorry) await sleep(2500).then(() => picture(`${prefix}off`))
-  } else notes.add(`There is no snow on ${url}. Before you start, that is as it should be.`)
+  } else notes.add((await inPage(asleep)) ? `There is no snow on ${url}: the season is off, <html> has no data-season="winter".` : `There is no snow on ${url}. Before you start, that is as it should be.`)
 
   look = `${prefix}night`
   await open(url, { ...desk, dark: true })

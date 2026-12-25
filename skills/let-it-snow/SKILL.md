@@ -40,7 +40,7 @@ Every path here starts at the folder that this file is in. The commands call it 
 | `references/frameworks.md` | Where everything goes in Next, Vite, Vue, Svelte, Astro, templates on a server. Read it for step 3, unless it is one plain HTML page |
 | `references/palette.md` | How the winter colours are made, with an example worked out by day and by night. Read it for step 4 |
 | `references/trouble.md` | What goes wrong, how you notice, what to do. Read it when `look.mjs` or a picture tells you something |
-| `references/extras.md` | A hat on the logo, a string of lights, snow on drawings. Only if they ask for more Christmas |
+| `references/extras.md` | A hat on the logo, a string of lights, snow on drawings. Only if they ask for more than snow; "Christmassy" alone does not |
 
 Both scripts say how they work with `--help`. They need Node and nothing else.
 
@@ -53,7 +53,8 @@ Find out these six things. Each of them goes wrong later if it is guessed.
   The sky is a canvas at `z-index: -1`: over the background of `<body>`, under everything else. So one
   `<div class="min-h-screen bg-white">` hides all the snow, and most apps have one.
 - **How dark mode is switched**: by the system, by a class or an attribute, and on which element. Or that there is none.
-  The winter colours have a night half, and it has to hang on the very same thing.
+  The winter colours have a night half, and it has to hang on the very same thing. If there is no dark mode, do not make one:
+  leave out everything that is said about the night below.
 - **Where the colours are kept** (custom properties, a Tailwind config, plain rules), and in which notation.
 - **What scrolls**: the window, or an element in it. An element that scrolls often paints a ground as well.
 - **What has a clear top edge** with some air over it. That is where snow can lie. Note which of those have
@@ -146,7 +147,8 @@ Read `references/palette.md` now. It has the numbers, how to make them for this 
   it its own hue. Any other hue makes icing of the snow, not winter.
 - **Cards** stay white by day and are one step lighter than the ground by night, `#17263a`. If the app's ground was cream or
   sand, that warmth moves to the cards: lit windows in the snow.
-- **The brand's colour stays exactly as it is.** People know the app by it.
+- **The brand's colour stays exactly as it is.** People know the app by it. That goes for a first screen in that colour too: it
+  hides the snow that falls behind it, and `check()` says so with a `warn`, but snow still lies on its headline.
 - **Words** stay too, but check the grey ones and the links. The commonest grey, `#6b7280`, was made for white: it has a
   contrast of 4.8 there and 4.1 on the winter ground, and 4.5 is what words need.
 - **Evergreen `#17563f` and berry `#b3262e`** are for small accents, and only if they said Christmas. For "winter", "holidays"
@@ -166,6 +168,7 @@ html[data-season="winter"] { --bg: #e6eff6; --line: #cfdde8; --muted: #556576; -
 html[data-season="winter"].dark { --bg: #0e1827; --card: #17263a; --line: #30455e; --muted: #9ca3af; --link: #fb923c; }
 
 html:not([data-season="winter"]) [data-snow-switch] { display: none; }
+button[data-snow-switch]:not([aria-pressed], [aria-checked]) { visibility: hidden; } /* no engine, nothing to switch */
 ```
 
 Put `data-season-clear` on every element from step 1 that paints a ground between `<body>` and the content. Write the second
@@ -186,7 +189,8 @@ Three to eight things. Snow is what makes them special, so it cannot be on every
 - **The headline**, on its letters: one heading, 28px or larger, best from 48px.
 - **The menu**, if it floats with some air over it. One that is flush with the top of the window has no sky above it: the
   snow would be out of sight. Leave it bare.
-- **The main cards**, a row of three or four. Not every row of a list.
+- **The main cards**, a row of three or four. Not every row of a list. If the visitor can filter or sort them, mark all of that
+  grid, or cards with and without snow end up side by side. It counts as one thing.
 - **One large thing** near the end: the panel with the call to action, the footer's box. Or the main button.
 
 Not on what people type into, tables that they read down, small tags, or bars of a chart: there the height is the data.
@@ -216,7 +220,8 @@ Some people cannot read while something moves behind the words, so there is alwa
 choose is remembered. (Whoever has asked their system for less motion gets a still picture by itself.)
 
 Make it one of the app's own buttons: its class, its size, its icon set, beside the theme button or in the footer. Not a
-floating widget of its own.
+floating widget of its own. An app without icon buttons gets the word: a plain "Snow" among the links of the footer. If the
+menu folds away on a phone, the switch goes in there with the rest.
 
 ```html
 <button type="button" class="the app's own icon button" data-snow-switch aria-label="Snow">
@@ -251,7 +256,8 @@ Mend it, and look again.
 ## 8. Tell them
 
 In a few sentences: what you put on and what it lies on; the one line that takes it down in January; where visitors stop the
-snow; what you could not try. Give them the pictures of day and night.
+snow; what you could not try. Give them the pictures of day and night. If the app has a README, add two lines to it: that it is
+dressed for winter, and which line ends that. Whoever is there in January may not have read this.
 
 ## Taking it down
 
@@ -268,4 +274,4 @@ Take out those lines, the wrappers that were only there for snow, and the folder
 file: other things in it have changed since the snow went up. Read what the search finds before you delete it, for an app
 may have a season or a snowflake of its own.
 
-Both ways, look once more (`look.mjs`) and compare with the app as it was before, if there is a picture or a commit of that.
+Both ways, look once more (`look.mjs`; it says "the season is off") and compare with the app as it was before, if there is a picture or a commit of that.

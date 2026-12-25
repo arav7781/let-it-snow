@@ -20,7 +20,7 @@ there when you load the page again.
 node skills/let-it-snow/scripts/look.mjs http://localhost:8000/demo/ --out /tmp/snow
 ```
 
-This takes pictures by day, by night, on a phone, with less motion and switched off, and runs `check()` in each. It needs Node 22 or
+This takes pictures by day, by night, on a phone, with less motion and switched off, and runs `check()` in each. It needs Node 18 or
 newer and a Chrome, Edge, Brave or Chromium. Please open the pictures: the script sees what is broken, not what is ugly.
 
 ## What a good change looks like
