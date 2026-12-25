@@ -1538,8 +1538,9 @@ function checkSky(sky, say) {
     }
   const walls = [...over].filter(([, n]) => n > points / 2).map(([el]) => el)
   // what goes away when the page is scrolled is a part of it with a ground of its own, and not the ground of all of it
-  const page = document.documentElement.scrollHeight
-  const passes = (el) => page > h * 1.5 && el !== document.body && el.offsetHeight < page * 0.6 && getComputedStyle(el).position !== "fixed"
+  const view = whatScrolls()
+  const length = view.scrollHeight
+  const passes = (el) => length > h * 1.5 && view.contains(el) && el !== view && el !== document.body && el.offsetHeight < length * 0.6 && getComputedStyle(el).position !== "fixed"
   const grounds = walls.filter((el) => !passes(el))
   if (hidden > points * 0.8 && grounds.length) {
     say(
@@ -1552,18 +1553,29 @@ function checkSky(sky, say) {
     say("warn", `Here the falling snow is hidden by the background of ${listOf(walls)}. Further down the page it can be seen.`, "If that is a colour or a picture that people know the page by, leave it: the snow that lies on things is there all the same. Otherwise make it transparent, and the snow falls there too.", walls[0])
   } else if (hidden > points * 0.8) say("warn", "Hardly any of the falling snow can be seen: other things cover the window almost completely.", "Leave some of the ground free between them, or make the largest one see-through.", [...over].sort((a, b) => b[1] - a[1])[0][0])
   else {
-    // and further down the page, what is as wide as the window
-    const bands = [...document.querySelectorAll("body *")]
-      .filter((el) => el.offsetWidth > w * 0.9 && el.offsetHeight > 100 && getComputedStyle(el).position !== "fixed" && !(getComputedStyle(el).zIndex < 0) && paints(el))
-      .map((el) => ({ el, from: el.getBoundingClientRect().top + window.scrollY, to: el.getBoundingClientRect().bottom + window.scrollY }))
+    // and further down, what goes from one side to the other (a card on a phone leaves a little room beside it)
+    const top = view === document.scrollingElement ? 0 : view.getBoundingClientRect().top
+    const at = (y) => y - top + view.scrollTop
+    const bands = [...view.querySelectorAll("body *")]
+      .filter((el) => el.offsetWidth > view.clientWidth * 0.97 && el.offsetHeight > 100 && getComputedStyle(el).position !== "fixed" && !(getComputedStyle(el).zIndex < 0) && paints(el))
+      .map((el) => ({ el, from: at(el.getBoundingClientRect().top), to: at(el.getBoundingClientRect().bottom) }))
       .sort((a, b) => a.from - b.from)
     let covered = 0, reached = 0
     for (const { from, to } of bands) {
       covered += Math.max(0, to - Math.max(from, reached))
       reached = Math.max(reached, to)
     }
-    if (covered > page * 0.5) say("warn", `Over ${Math.round((covered / page) * 100)}% of the length of the page the falling snow is hidden, by the background of ${listOf(bands.map((b) => b.el))}.`, "Let the ground of <body> show there (background: transparent), or leave it so if you like it that way.", bands[0].el)
+    if (covered > length * 0.5) say("warn", `Over ${Math.round((covered / length) * 100)}% of the length of the page the falling snow is hidden, by the background of ${listOf(bands.map((b) => b.el))}.`, "Let the ground of <body> show there (background: transparent), or leave it so if you like it that way.", bands[0].el)
   }
+}
+
+/** What the reader will scroll, asked before anybody has: the page, or in many apps an element in it that is nearly as tall. */
+function whatScrolls() {
+  const long = (el) => el.scrollHeight > el.clientHeight + 40
+  const page = document.scrollingElement ?? document.documentElement
+  if (long(page)) return page
+  const inner = [...document.querySelectorAll("body *")].filter((el) => el.clientHeight > window.innerHeight * 0.6 && long(el) && /auto|scroll/.test(getComputedStyle(el).overflowY))
+  return inner.sort((a, b) => b.scrollHeight - a.scrollHeight)[0] ?? page
 }
 
 /** Is the snow that lies on things all there? */
@@ -1578,6 +1590,7 @@ function checkCaps(caps, say) {
       continue
     }
     if (letters ? parseFloat(css.fontSize) < 28 : box.width < 40) say("warn", `${nameOf(el)} is too small for snow to show on it (${letters ? `letters of ${css.fontSize}` : `${Math.round(box.width)}px wide`}).`, letters ? "Letters should be 28px or larger." : "Choose something wider than 40px.", el)
+    if (getComputedStyle(canvas).display === "none") continue // a stylesheet hides it, on a window of this size
     // the top of the snow, against the edge of everything round it that clips
     const top = canvas.getBoundingClientRect().top + above * 0.35
     for (let e = canvas.parentElement; e; e = e.parentElement) {

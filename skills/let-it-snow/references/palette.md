@@ -60,7 +60,8 @@ H is the hue from step 1. The hex values are for the sky's own hue, and can be u
 - **The brand's colour, its buttons, the logo, pictures.** If the brand's colour is also used for words, and those no longer stand
   out on the ground, darken the *words* a little and leave the buttons alone.
 - **Colours that mean something**: errors, warnings, success, the lines in a chart, labels of a state. They have to stand out
-  as before, so put the words among them in the list for the script.
+  as before, so put the words among them in the list for the script. A neutral one, such as a grey "Draft", is only a step
+  away from the card that it lies on. If you move the card, move it by the same step, or it sinks into it.
 - **The main words.** Near black is right in winter too.
 
 ## 4. Prove it

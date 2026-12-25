@@ -56,7 +56,8 @@ Find out these six things. Each of them goes wrong later if it is guessed.
   The winter colours have a night half, and it has to hang on the very same thing. If there is no dark mode, do not make one:
   leave out everything that is said about the night below.
 - **Where the colours are kept** (custom properties, a Tailwind config, plain rules), and in which notation.
-- **What scrolls**: the window, or an element in it. An element that scrolls often paints a ground as well.
+- **What scrolls**: the window, or an element in it. The snow follows either by itself, but an element that scrolls often
+  paints a ground as well.
 - **What has a clear top edge** with some air over it. That is where snow can lie. Note which of those have
   `overflow: hidden`.
 
@@ -119,7 +120,8 @@ React has taken over the server's HTML, the two no longer agree and React throws
 export const SEASON = "on" as "on" | "off" | "by date"
 ```
 
-In `components/snow/react/snow.tsx` put `import { SEASON } from "../season"` in the place of the line `const SEASON = ...`. Then:
+In `components/snow/react/snow.tsx` add `import { SEASON } from "../season"` to the imports, and take out the line
+`const SEASON = ...` together with the comment over it. Then:
 
 ```tsx
 // app/layout.tsx
@@ -171,6 +173,9 @@ html:not([data-season="winter"]) [data-snow-switch] { display: none; }
 button[data-snow-switch]:not([aria-pressed], [aria-checked]) { visibility: hidden; } /* no engine, nothing to switch */
 ```
 
+The first two rules are for an app whose `<html>` has a background, or whose `<body>` has none: leave out what is so already.
+The last two are for HTML. In React there is no switch out of season.
+
 Put `data-season-clear` on every element from step 1 that paints a ground between `<body>` and the content. Write the second
 half with the app's *own* way of saying dark in the place of `.dark`, and repeat in it every colour that you set by day: the
 season's rule is stronger than the app's own `.dark { }`, so what is not repeated stays daylight at night. That goes for the
@@ -190,7 +195,9 @@ Three to eight things. Snow is what makes them special, so it cannot be on every
 - **The menu**, if it floats with some air over it. One that is flush with the top of the window has no sky above it: the
   snow would be out of sight. Leave it bare.
 - **The main cards**, a row of three or four. Not every row of a list. If the visitor can filter or sort them, mark all of that
-  grid, or cards with and without snow end up side by side. It counts as one thing.
+  grid, or cards with and without snow end up side by side. It counts as one thing. And if the row breaks on a narrower
+  window, one card with snow is left over in the second row. Hide its snow there, in `winter.css`:
+  `@media (max-width: 1023px) { .plans > :nth-child(3) > .snow-cap { display: none; } }`.
 - **One large thing** near the end: the panel with the call to action, the footer's box. Or the main button.
 
 Not on what people type into, tables that they read down, small tags, or bars of a chart: there the height is the data.
@@ -221,7 +228,9 @@ choose is remembered. (Whoever has asked their system for less motion gets a sti
 
 Make it one of the app's own buttons: its class, its size, its icon set, beside the theme button or in the footer. Not a
 floating widget of its own. An app without icon buttons gets the word: a plain "Snow" among the links of the footer. If the
-menu folds away on a phone, the switch goes in there with the rest.
+menu folds away on a phone, the switch goes in there with the rest. The same if the bar has no room left: something in it would
+be cut short. There may be two switches, one in the bar for wide windows and one in the menu for narrow ones; they
+agree with each other.
 
 ```html
 <button type="button" class="the app's own icon button" data-snow-switch aria-label="Snow">
@@ -238,7 +247,7 @@ menu folds away on a phone, the switch goes in there with the rest.
 node $SKILL/scripts/look.mjs http://localhost:3000 --out /tmp/snow/after     # add the other pages that you touched
 ```
 
-It runs the snow's own `check()` by day, by night and on a phone, and tells you in plain words what is wrong: the sky is
+It runs the snow's own `check()` by day, by night, on a tablet and on a phone, and tells you in plain words what is wrong: the sky is
 hidden and by which element, snow is cut off, words slide over the menu, there is no switch. An `ERROR` has to go. A `warn` is
 yours to judge. By hand, in the console of any page: `document.querySelector(".snow-sky").check()`.
 
@@ -248,7 +257,8 @@ Then open every picture. `check()` sees what is wrong, not what is ugly. Ask you
 2. Does the snow sit on the edges and the letters, and are all the words as easy to read as before?
 3. Beside the picture from step 1, is it still their app?
 4. By night, is it blue and calm, with the shade showing under the snow? Is anything still daylight?
-5. On the phone, does anything stick out at the side?
+5. On the phone, does anything stick out at the side, or lack the room that it had? On the tablet, is any card with snow left
+   over in a row by itself?
 6. In `off.png`, is the snow gone and the page whole?
 
 Mend it, and look again.

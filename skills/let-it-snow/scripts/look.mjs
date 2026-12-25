@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { homedir, tmpdir } from "node:os"
 import { delimiter, join, resolve } from "node:path"
 
-const HELP = `Look at a page with snow on it: by day, by night, on a phone, down to its end, with less motion, and switched off.
+const HELP = `Look at a page with snow on it: by day, by night, on a tablet, on a phone, down to its end, with less motion, and
+switched off.
 It takes the pictures, runs check() in each of them, and says what the browser's console complained about.
 
   node look.mjs http://localhost:3000
@@ -156,9 +157,16 @@ const scroll = (to) => {
 
 const canvases = () => [...document.querySelectorAll(".snow-sky, .snow-cap")].map((c) => (c.width && c.height ? c.toDataURL().length + c.toDataURL().slice(-400) : ""))
 
-const pressSwitch = async () => {
+/** The switches that somebody can see, or would if they scrolled down to them. */
+const switchInSight = () =>
+  [...document.querySelectorAll("[data-snow-switch]")].find((el) => {
+    const { left, right, width } = el.getBoundingClientRect()
+    return width && right > 0 && left < innerWidth && getComputedStyle(el).visibility === "visible"
+  })
+
+const pressSwitch = async (inSight) => {
   const snowing = () => document.documentElement.hasAttribute("data-snowing")
-  const button = document.querySelector("[data-snow-switch]")
+  const button = inSight ?? document.querySelector("[data-snow-switch]")
   if (!button) return "there is none, so nobody can stop the snow"
   const before = snowing()
   button.click()
@@ -242,7 +250,7 @@ async function lookAt(url, prefix) {
   const snows = await ask("day")
   await wholePage(`${prefix}day`, 4)
   if (snows) {
-    const sorry = await inPage(pressSwitch)
+    const sorry = await inPage(`(${pressSwitch})((${switchInSight})())`)
     if (sorry) wrong = true
     notes.add(`The switch: ${sorry || "it stops the snow."}`)
     if (!sorry) await sleep(2500).then(() => picture(`${prefix}off`))
@@ -257,9 +265,15 @@ async function lookAt(url, prefix) {
   }
   notes.add(how ? `By night: ${how}.` : "By night: it looks the same as by day. If this app does have a dark mode, say how it is switched on, with --night.")
 
+  // between the two: a row of three may break here, a menu may fold
+  look = `${prefix}tablet`
+  await open(url, { size: [820, 1180] })
+  await ask("tablet")
+  await wholePage(`${prefix}tablet`, 2)
+
   look = `${prefix}phone`
   await open(url, phone)
-  await ask("phone")
+  if ((await ask("phone")) && !(await inPage(`!!(${switchInSight})()`))) notes.add("On the phone the switch is out of sight. That is right if it is in a menu that folds away, and wrong if it is nowhere.")
   await wholePage(`${prefix}phone`, 3)
   if (how) {
     look = `${prefix}phone-night`
